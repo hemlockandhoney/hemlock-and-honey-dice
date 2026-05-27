@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Wisp + Fang Dice Roller</title>
+
+<style>
+
+body {
+    background-color: #F5F0E8;
+    font-family: Georgia, serif;
+    color: #5F6F5B;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+}
+
+.container {
+    text-align: center;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-weight: normal;
+    letter-spacing: 1px;
+}
+
+p {
+    font-size: 1rem;
+    opacity: 0.8;
+    margin-bottom: 45px;
+}
+
+#dice-container {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+#dice-image {
+    width: 260px;
+    height: 260px;
+    position: relative;
+    z-index: 2;
+    transition: filter 0.3s ease;
+}
+
+#shadow {
+    position: absolute;
+    width: 120px;
+    height: 25px;
+    background: rgba(0,0,0,0.12);
+    border-radius: 50%;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    filter: blur(14px);
+    z-index: 1;
+}
+
+#result {
+    margin-top: 55px;
+    margin-bottom: 38px;
+    font-size: 5rem;
+    color: #5F6F5B;
+    min-height: 80px;
+}
+
+button {
+    background-color: #5F6F5B;
+    color: #F5F0E8;
+    border: none;
+    padding: 15px 34px;
+    font-size: 1.1rem;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: Georgia, serif;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: 0.92;
+}
+
+.roll-left {
+    animation: rollLeft 1.4s ease;
+    filter: blur(2px);
+}
+
+.roll-right {
+    animation: rollRight 1.4s ease;
+    filter: blur(2px);
+}
+
+.roll-bounce {
+    animation: rollBounce 1.4s ease;
+    filter: blur(2px);
+}
+
+.shadow-roll {
+    animation: shadowMove 1.4s ease;
+}
+
+.nat20 {
+    filter:
+        drop-shadow(0 0 12px rgba(160, 190, 140, 0.8))
+        drop-shadow(0 0 24px rgba(160, 190, 140, 0.6));
+}
+
+@keyframes rollLeft {
+
+    0% {
+        transform: translateX(0) rotate(0deg);
+    }
+
+    30% {
+        transform: translateX(-40px) translateY(-18px) rotate(-180deg);
+    }
+
+    60% {
+        transform: translateX(25px) translateY(12px) rotate(-320deg);
+    }
+
+    100% {
+        transform: translateX(0) rotate(-360deg);
+    }
+
+}
+
+@keyframes rollRight {
+
+    0% {
+        transform: translateX(0) rotate(0deg);
+    }
+
+    30% {
+        transform: translateX(40px) translateY(-18px) rotate(180deg);
+    }
+
+    60% {
+        transform: translateX(-25px) translateY(12px) rotate(320deg);
+    }
+
+    100% {
+        transform: translateX(0) rotate(360deg);
+    }
+
+}
+
+@keyframes rollBounce {
+
+    0% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    25% {
+        transform: translateY(-28px) rotate(120deg);
+    }
+
+    50% {
+        transform: translateY(12px) rotate(240deg);
+    }
+
+    75% {
+        transform: translateY(-12px) rotate(320deg);
+    }
+
+    100% {
+        transform: translateY(0) rotate(360deg);
+    }
+
+}
+
+@keyframes shadowMove {
+
+    0% {
+        transform: translateX(-50%) scale(1);
+        opacity: 0.12;
+    }
+
+    25% {
+        transform: translateX(-50%) scale(1.15);
+        opacity: 0.18;
+    }
+
+    50% {
+        transform: translateX(-50%) scale(0.9);
+        opacity: 0.08;
+    }
+
+    75% {
+        transform: translateX(-50%) scale(1.08);
+        opacity: 0.14;
+    }
+
+    100% {
+        transform: translateX(-50%) scale(1);
+        opacity: 0.12;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Roll of Fate</h1>
+
+    <p>Let the forest decide.</p>
+
+    <div id="dice-container">
+
+        <img id="dice-image" src="woodland-d20.png" alt="Woodland D20">
+
+        <div id="shadow"></div>
+
+    </div>
+
+    <div id="result">?</div>
+
+    <button id="rollButton">Roll Fate</button>
+
+</div>
+
+<script>
+
+const button = document.getElementById("rollButton");
+const result = document.getElementById("result");
+const dice = document.getElementById("dice-image");
+const shadow = document.getElementById("shadow");
+
+const sound = new Audio("dice-roll.mp3");
+
+const animations = [
+    "roll-left",
+    "roll-right",
+    "roll-bounce"
+];
+
+button.addEventListener("click", () => {
+
+    dice.classList.remove(
+        "nat20",
+        "roll-left",
+        "roll-right",
+        "roll-bounce"
+    );
+
+    shadow.classList.remove("shadow-roll");
+
+    const randomAnimation =
+        animations[Math.floor(Math.random() * animations.length)];
+
+    dice.classList.add(randomAnimation);
+
+    shadow.classList.add("shadow-roll");
+
+    result.textContent = "?";
+
+    sound.currentTime = 0;
+
+    sound.play();
+
+    setTimeout(() => {
+
+        const roll = Math.floor(Math.random() * 20) + 1;
+
+        result.textContent = roll;
+
+        dice.classList.remove(randomAnimation);
+
+        shadow.classList.remove("shadow-roll");
+
+        if (roll === 20) {
+            dice.classList.add("nat20");
+        }
+
+    }, 1400);
+
+});
+
+</script>
+
+</body>
+</html>
